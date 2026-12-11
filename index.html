@@ -231,6 +231,8 @@ button,input{font:inherit}
     get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
     set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
   };
+  /* the room runs on Madinah time (Saudi Arabia, UTC+3, no daylight saving) */
+  function saTime(){var d=new Date(Date.now()+3*3600000);return{h:d.getUTCHours(),m:d.getUTCMinutes()}}
   function pick(a){return a[Math.floor(Math.random()*a.length)]}
   var noop=function(){};
   var room={focus:function(k,f){f()},frames:noop,pad:noop,env:noop,posters:noop,todo:noop,trophies:noop,colors:noop,view:noop,deco:noop,reset:noop,cat:noop};
@@ -364,13 +366,13 @@ button,input{font:inherit}
     document.documentElement.setAttribute('data-mood',S.mood);$('moodBtn').textContent=NIGHT[S.mood];
     $('lampBtn').setAttribute('aria-pressed',S.lamp?'true':'false');
     $('viewBtn').textContent=S.view==='first'?'View: first person':'View: third person';
-    $('skyBtn').textContent=S.sky==='clock'?'Sky: follows my clock':'Sky: always night';
+    $('skyBtn').textContent=S.sky==='clock'?'Sky: Madinah time':'Sky: always night';
     $('rainBtn').textContent='Weather: '+S.rain;
     $('decoBtn').setAttribute('aria-pressed',decoOn?'true':'false');$('deco').hidden=!decoOn;
   }
   function act(a){
     if(a==='mood')S.mood=S.mood==='crimson'?'blossom':'crimson';
-    else if(a==='lamp'){S.lamp=!S.lamp;var hr=new Date().getHours();if(!S.lamp&&hr===0)earn('owl')}
+    else if(a==='lamp'){S.lamp=!S.lamp;if(!S.lamp&&saTime().h===0)earn('owl')}
     else if(a==='view')S.view=S.view==='first'?'third':'first';
     else if(a==='piano'){setPiano(!Piano.isOn(),true);return}
     else if(a==='deco'){decoOn=!decoOn;room.deco(decoOn)}
@@ -755,9 +757,9 @@ button,input{font:inherit}
     var cAccent=C(0x3f9e63,0xa82c38),cSoft=C(0xf2a9bb,0xff7a4a),cMoonL=C(0xbfe8d0,0xff9c8c),cMoon=C(0xeef5e4,0xffb9a8),cSky1=C(0x10222a,0x1a0a10),cSky2=C(0x2f5a4d,0x6a1a26);
     var day1=new T.Color(0x6fb3e0),day2=new T.Color(0xcfe9f5),duskC=new T.Color(0xf2a065),sunC=new T.Color(0xfff2d6),tmp=new T.Color(),tmp2=new T.Color();
     function sm(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
-    function readClock(){var h=window.__hour!=null?window.__hour:(S.sky==='night'?23:(function(){var d=new Date();return d.getHours()+d.getMinutes()/60})());
+    function readClock(){var h=window.__hour!=null?window.__hour:(S.sky==='night'?23:(function(){var t=saTime();return t.h+t.m/60})());
       D.goal=sm(5.5,7.5,h)-sm(17.5,19.5,h);D.dusk=Math.max(0,1-Math.abs(h-6.5)/1.2,1-Math.abs(h-18.5)/1.2);
-      var d=new Date(),hh=d.getHours()%12+d.getMinutes()/60;hHand.rotation.z=hh/12*Math.PI*2;mHand.rotation.z=d.getMinutes()/60*Math.PI*2;
+      var ct=saTime(),hh=ct.h%12+ct.m/60;hHand.rotation.z=hh/12*Math.PI*2;mHand.rotation.z=ct.m/60*Math.PI*2;
       raining=S.rain==='rain'||(S.rain==='auto'&&autoRain);drops.forEach(function(x){x.visible=raining});Piano.rain(raining)}
     function applyEnv(){
       tmp.copy(cAccent[0]).lerp(cAccent[1],M.v);
